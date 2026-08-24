@@ -1,9 +1,12 @@
 SHELL := /bin/bash
 
-.PHONY: fixtures lab docs verify clean
+.PHONY: fixtures frames lab docs verify clean
 
 fixtures:
 	./scripts/download-fixtures.sh
+
+frames: fixtures
+	./scripts/inspect-frames.sh all
 
 lab: fixtures
 	./scripts/run-all.sh

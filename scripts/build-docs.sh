@@ -27,3 +27,5 @@ build_document() {
 
 build_document worksheet.md worksheet 'Offline WPA Security Awareness Lab'
 build_document answer-key.md answer-key 'Offline WPA Lab: Instructor Answer Key'
+build_document packet-analysis-guide.md packet-analysis-guide \
+    'WPA2 And WPA3 Frame Analysis Guide'

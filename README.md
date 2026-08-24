@@ -8,8 +8,8 @@ Aircrack-ng regression fixtures and never contacts a wireless network.
 
 | Exercise | Passive evidence | Expected result |
 |---|---|---|
-| WPA1-PSK/TKIP | Four-way handshake | Weak fixture key recovered offline |
-| WPA2-PSK/CCMP | Four-way handshake | Weak fixture key recovered offline |
+| WPA1-PSK/TKIP | Four-way handshake | Supplied weak candidate matches offline |
+| WPA2-PSK/CCMP | Four-way handshake | Supplied weak candidate matches offline |
 | Pure WPA3-SAE | SAE and EAPOL frames | No WPA2-style offline verifier produced |
 
 The WPA3 result is intentional. Pure SAE does not let a passive observer test
@@ -33,6 +33,8 @@ authorized to test.
 ## Included Material
 
 - Reproducible WPA1, WPA2, and WPA3 exercise scripts
+- Labeled WPA2 and WPA3 frame timelines with fixture assertions
+- Field-by-field packet analysis guide with Wireshark filters
 - SHA-256 fixture verification and pinned provenance
 - Student worksheet and instructor answer key in Markdown and PDF
 - Video recording runbook
@@ -59,6 +61,12 @@ At the container prompt:
 
 ```bash
 make verify
+```
+
+To study the important frames before running password-candidate tests:
+
+```bash
+make frames
 ```
 
 The image contains the complete lab under `/lab` and runs as an unprivileged
@@ -126,6 +134,7 @@ From the repository root inside Kali:
 
 ```bash
 make fixtures
+make frames
 ./scripts/exercise-wpa1.sh
 ./scripts/exercise-wpa2.sh
 ./scripts/exercise-wpa3.sh
@@ -137,6 +146,11 @@ Generated documents:
 
 - `deliverables/worksheet.pdf`
 - `deliverables/answer-key.pdf`
+- `deliverables/packet-analysis-guide.pdf`
+
+Detailed frame reference:
+
+- [`docs/packet-analysis-guide.md`](docs/packet-analysis-guide.md)
 
 ## Fixture Provenance
 
@@ -152,7 +166,7 @@ published test keys, and license links are documented in
 | `scripts/` | Setup, verification, exercise, and document scripts |
 | `fixtures/` | Public captures, checksums, and provenance |
 | `wordlists/` | Small lab-only candidate list |
-| `docs/` | Worksheet, answer key, runbook, and print styling |
+| `docs/` | Frame guide, worksheet, answer key, runbook, and print styling |
 | `deliverables/` | Generated classroom PDFs |
 | `Dockerfile` | Kali-based, unprivileged lab image |
 | `compose.yaml` | Editable bind-mounted lab shell |

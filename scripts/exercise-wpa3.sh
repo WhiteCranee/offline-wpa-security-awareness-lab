@@ -12,13 +12,7 @@ require_fixture "$CAPTURE"
 
 banner 'Exercise 3: WPA3-SAE passive-capture resistance'
 printf 'Fixture SSID: WPA3-Network\nDocumented lab password: abcdefgh\n\n'
-printf 'SAE authentication and EAPOL frames:\n'
-tshark -r "$CAPTURE" \
-    -Y 'wlan.fixed.auth.alg == 3 || eapol' \
-    -T fields \
-    -e frame.number -e wlan.fc.type_subtype -e wlan.fixed.auth.alg \
-    -e wlan.fixed.auth_seq -e wlan.fixed.status_code -e eapol.type \
-    2>/dev/null
+"$LAB_ROOT/scripts/inspect-frames.sh" wpa3
 
 printf '\nAttempting to extract an offline password verifier:\n'
 mkdir -p "$BUILD_DIR"

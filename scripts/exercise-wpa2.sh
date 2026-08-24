@@ -11,9 +11,7 @@ require_fixture "$CAPTURE"
 
 banner 'Exercise 2: WPA2-PSK with CCMP'
 printf 'Fixture SSID: linksys\nExpected lab key: dictionary\n\n'
-printf 'EAPOL frames in the saved capture:\n'
-tshark -r "$CAPTURE" -Y eapol -T fields \
-    -e frame.number -e wlan.sa -e wlan.da -e eapol.type 2>/dev/null
+"$LAB_ROOT/scripts/inspect-frames.sh" wpa2
 
 printf '\nTesting the small lab candidate list offline:\n'
 result=$(aircrack-ng -q -a 2 -e linksys -w "$WORDLIST" "$CAPTURE" 2>&1)

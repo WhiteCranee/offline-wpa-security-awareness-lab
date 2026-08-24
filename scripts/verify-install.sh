@@ -28,7 +28,10 @@ fi
 "$LAB_ROOT/scripts/run-all.sh"
 "$LAB_ROOT/scripts/build-docs.sh"
 
-for pdf in deliverables/worksheet.pdf deliverables/answer-key.pdf; do
+for pdf in \
+    deliverables/worksheet.pdf \
+    deliverables/answer-key.pdf \
+    deliverables/packet-analysis-guide.pdf; do
     if [[ ! -s "$LAB_ROOT/$pdf" ]]; then
         printf 'Missing generated PDF: %s\n' "$pdf" >&2
         exit 1

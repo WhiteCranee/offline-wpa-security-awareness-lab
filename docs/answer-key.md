@@ -35,15 +35,35 @@ fixture and make troubleshooting reproducible.
 | Observation | Expected answer |
 |---|---|
 | SSID | `linksys` |
+| Pairwise cipher | Suite type 4, CCMP-128 (AES-based) |
+| AKM | Suite type 2, PSK |
+| PMF capable / required | No / No |
 | Complete groups | 3 groups of four EAPOL frames |
 | Recovered key | `dictionary` |
-| Pairwise cipher | CCMP/AES |
 
-1. CCMP protects traffic, but WPA2-Personal still derives the PMK
+Beacon frame 7 supplies the RSN evidence. The first EAPOL-Key exchange is:
+
+| Message | Frame | Direction | Replay | Nonce | MIC | Purpose |
+|---|---:|---|---:|---|---|---|
+| M1 | 50 | AP to station | 1 | ANonce | No | Starts PTK derivation |
+| M2 | 51 | Station to AP | 1 | SNonce | Yes | Sends SNonce and proves PTK possession |
+| M3 | 53 | AP to station | 2 | ANonce | Yes | Authenticates AP and sends protected key data |
+| M4 | 54 | Station to AP | 2 | None | Yes | Confirms key installation |
+
+The other complete exchanges are frames `89, 90, 92, 93` and
+`339, 340, 343, 344`.
+
+1. EAPOL type 3 identifies an EAPOL-Key frame, not its M number. Direction,
+   Key ACK, Key MIC, Install and Secure flags, nonce use, replay counter, and
+   key-data length distinguish M1-M4.
+2. The observer has the SSID, AP and station addresses, ANonce, SNonce, and a
+   MIC-bearing EAPOL frame. These values allow derivation of a candidate PMK
+   and PTK and recalculation of the MIC.
+3. CCMP protects traffic, but WPA2-Personal still derives the PMK
    deterministically from SSID and password. The captured MIC checks guesses.
-2. TKIP changed to CCMP and WPA information elements changed to RSN. The PSK
+4. TKIP changed to CCMP and WPA information elements changed to RSN. The PSK
    candidate-verification concept remained available offline.
-3. No. A list only succeeds if it contains the correct candidate or generates
+5. No. A list only succeeds if it contains the correct candidate or generates
    it through a rule. A random long value has an infeasible search space.
 
 ## Exercise 3
@@ -51,16 +71,36 @@ fixture and make troubleshooting reproducible.
 | Observation | Expected answer |
 |---|---|
 | SSID | `WPA3-Network` |
-| SAE Commit frames | 2 |
-| SAE Confirm frames | 2 |
-| EAPOL frames | 4 |
-| Offline hash written | No |
+| Pairwise cipher | Suite type 4, CCMP-128 (AES-based) |
+| AKM | Suite type 8, SAE |
+| PMF capable / required | Yes / Yes |
+| SAE Commit frames | 2: frames 5 and 7 |
+| SAE Confirm frames | 2: frames 9 and 11 |
+| EAPOL frames | 4: frames 17, 19, 21 and 23 |
+| Candidate-verification record written | No |
 
-1. WPA3 still uses a four-way handshake to install traffic keys after SAE.
+Expected timeline:
+
+| Phase | Frames | Evidence and meaning |
+|---|---|---|
+| Beacon | 1 | SAE-only AKM, CCMP-128 and PMF required |
+| SAE Commit | 5, 7 | Group 19 with public scalar and finite-field element |
+| SAE Confirm | 9, 11 | Counter and confirm value prove shared-secret agreement |
+| Association | 13, 15 | Station selects parameters; AP returns success |
+| EAPOL M1-M4 | 17, 19, 21, 23 | Derives and installs PTK from the SAE-derived PMK |
+
+1. Beacon frame 1 advertises AKM type 8 (SAE), not AKM type 2 (PSK), and both
+   PMF Capable and PMF Required are set. A transition network would advertise
+   both PSK and SAE AKMs.
+2. The group, scalar, and finite-field element are public. The private random
+   values required to derive the shared secret are not recoverable from a
+   normal passive Commit/Confirm transcript.
+3. WPA3 still uses a four-way handshake to install traffic keys after SAE.
    Its presence does not mean the PMK is password-plus-SSID derived.
-2. SAE's PMK also depends on ephemeral exchange secrets. A passive observer
-   cannot reconstruct the association PMK from only a guessed password.
-3. Password strength still matters because an attacker can attempt guesses
+4. Knowing a candidate password does not supply either peer's private random
+   values, so the passive observer cannot derive the recorded SAE shared
+   secret, PMK, PTK, or a candidate EAPOL MIC in the WPA2-PSK way.
+5. Password strength still matters because an attacker can attempt guesses
    actively, users may reuse the password elsewhere, transition modes can
    expose WPA2 behavior, and implementations can contain flaws.
 
@@ -70,8 +110,12 @@ fixture and make troubleshooting reproducible.
 |---|---|---|---|
 | Authentication evidence visible passively | Yes | Yes | Yes |
 | Password candidate testable passively | Yes | Yes | No |
+| PMK established directly from PSK/passphrase and SSID | Yes | Yes | No |
+| SAE Commit/Confirm used | No | No | Yes |
+| EAPOL M1-M4 used | Yes | Yes | Yes |
 | Legacy TKIP used | Yes | No | No |
 | CCMP used in fixture | No | Yes | Yes |
+| PMF required in fixture | No | No | Yes |
 | Strong unique password recommended | Yes | Yes | Yes |
 
 ## Recommended Controls

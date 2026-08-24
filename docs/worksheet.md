@@ -28,6 +28,9 @@ After completing the lab, you should be able to:
 4. Explain why a passive SAE exchange does not provide the same verifier.
 5. Recommend practical wireless-security controls.
 
+Use `docs/packet-analysis-guide.md` when you need field definitions, message
+diagrams, or Wireshark filter examples.
+
 ## Environment Check
 
 Open a Kali terminal in the repository, then run:
@@ -60,6 +63,31 @@ password-authenticated key exchange and per-session ephemeral values. A
 passive observer cannot turn only a guessed password and SSID into the PMK for
 that recorded association. Each guess normally requires active participation
 in a new exchange.
+
+## Packet Reading Primer
+
+Run the labeled frame inspector:
+
+```bash
+./scripts/inspect-frames.sh all
+```
+
+For each fixture, identify four different kinds of evidence:
+
+| Evidence | Frame type | What it answers |
+|---|---|---|
+| Beacon RSN information | 802.11 management | Which cipher and AKM did the AP advertise? |
+| SAE Commit/Confirm | 802.11 Authentication management | How did WPA3 establish the PMK? |
+| Association Request/Response | 802.11 management | Which advertised security parameters were selected? |
+| EAPOL-Key M1-M4 | EAPOL carried in 802.11 data | How were session keys derived and installed? |
+
+Remember:
+
+- `eapol.type == 3` means EAPOL-Key; it does not identify M3.
+- M1-M4 are inferred from direction, flags, nonce use, replay counters, and key
+  data.
+- 802.11 ACK control frames confirm radio delivery and are not extra handshake
+  messages.
 
 ## Exercise 1: WPA1-PSK And TKIP
 
@@ -119,27 +147,47 @@ Open the fixture and filter on `eapol`:
 wireshark fixtures/wpa2-psk-ccmp.cap
 ```
 
-Record:
+First inspect Beacon frame 7. Expand its RSN information and record:
 
 | Observation | Answer |
 |---|---|
 | SSID | |
+| Pairwise cipher suite type and name | |
+| AKM suite type and name | |
+| PMF capable / required | |
 | Number of complete four-message groups visible | |
 | Recovered lab key | |
-| Pairwise cipher | |
+
+Study the first four-way exchange and complete the table:
+
+| Message | Frame | Direction | Replay counter | Nonce | MIC set? | Purpose |
+|---|---:|---|---:|---|---|---|
+| M1 | | | | | | |
+| M2 | | | | | | |
+| M3 | | | | | | |
+| M4 | | | | | | |
 
 Questions:
 
-1. Why does WPA2/CCMP not protect a predictable PSK from offline guessing?
+1. Why is `eapol.type == 3` insufficient to decide whether a frame is M1,
+   M2, M3, or M4?
 
    ______________________________________________________________________
 
-2. The WPA1 and WPA2 fixtures use the same SSID and key. What changed, and
+2. Which captured values let an observer test a WPA2 passphrase candidate?
+
+   ______________________________________________________________________
+
+3. Why does WPA2/CCMP not protect a predictable PSK from offline guessing?
+
+   ______________________________________________________________________
+
+4. The WPA1 and WPA2 fixtures use the same SSID and key. What changed, and
    what did not change, from the attacker's password-testing perspective?
 
    ______________________________________________________________________
 
-3. Would a much larger wordlist guarantee recovery of a random 20-character
+5. Would a much larger wordlist guarantee recovery of a random 20-character
    passphrase? Explain.
 
    ______________________________________________________________________
@@ -168,29 +216,53 @@ wlan.fixed.auth.alg == 3
 eapol
 ```
 
-Record:
+First inspect Beacon frame 1 and record:
 
 | Observation | Answer |
 |---|---|
 | SSID | |
+| Pairwise cipher suite type and name | |
+| AKM suite type and name | |
+| PMF capable / required | |
 | SAE Commit frames | |
 | SAE Confirm frames | |
 | EAPOL frames after SAE | |
-| Offline hash written by hcxtools? | |
+| Candidate-verification record written by hcxtools? | |
+
+Complete the WPA3 timeline:
+
+| Phase | Frames | Direction | Important fields | Meaning |
+|---|---|---|---|---|
+| Beacon | | | | |
+| SAE Commit | | | | |
+| SAE Confirm | | | | |
+| Association | | | | |
+| EAPOL M1-M4 | | | | |
 
 Questions:
 
-1. Why does seeing EAPOL in this capture not prove that WPA2-style password
+1. How do the Beacon's AKM and PMF fields show that this is pure WPA3-SAE
+   rather than WPA2/WPA3 transition mode?
+
+   ______________________________________________________________________
+
+2. What is public in an SAE Commit, and what private information is still
+   unavailable to a passive observer?
+
+   ______________________________________________________________________
+
+3. Why does seeing EAPOL in this capture not prove that WPA2-style password
    recovery is possible?
 
    ______________________________________________________________________
 
-2. The fixture password is publicly documented as `abcdefgh`. Why does
-   knowing it not make the passive cracking workflow succeed?
+4. The fixture password is publicly documented as `abcdefgh`. Why can the
+   passive transcript not validate that value or reconstruct the recorded
+   session keys in the WPA2-PSK way?
 
    ______________________________________________________________________
 
-3. Does SAE mean password strength no longer matters? Explain.
+5. Does SAE mean password strength no longer matters? Explain.
 
    ______________________________________________________________________
 
@@ -202,8 +274,12 @@ Complete the table:
 |---|---|---|---|
 | Authentication evidence visible passively | | | |
 | Password candidate testable passively | | | |
+| PMK established directly from PSK/passphrase and SSID | | | |
+| SAE Commit/Confirm used | | | |
+| EAPOL M1-M4 used | | | |
 | Legacy TKIP used | | | |
 | CCMP used in fixture | | | |
+| PMF required in fixture | | | |
 | Strong unique password still recommended | | | |
 
 ## Security Recommendations
