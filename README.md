@@ -116,7 +116,9 @@ Start Win-KeX from the repository folder:
 ```
 
 Win-KeX asks for a local display password on first launch. The repository does
-not set or store it. Wireshark can also run through WSLg on supported systems.
+not set or store it. The launcher uses windowed/multiscreen mode to avoid WSL
+fullscreen geometry issues. Wireshark can also run through WSLg on supported
+systems.
 
 ## Commands
 
