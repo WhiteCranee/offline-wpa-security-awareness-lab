@@ -1,0 +1,115 @@
+@page {
+  size: A4;
+  margin: 18mm 17mm 20mm;
+  @bottom-center {
+    content: "Offline WPA Security Awareness Lab  |  " counter(page);
+    color: #5b6673;
+    font-size: 8.5pt;
+  }
+}
+
+:root {
+  font-family: "Liberation Sans", sans-serif;
+  color: #15212b;
+  font-size: 10.5pt;
+  line-height: 1.42;
+}
+
+h1, h2, h3 {
+  color: #102f3e;
+  page-break-after: avoid;
+}
+
+h1 {
+  border-bottom: 4px solid #00a6a6;
+  font-size: 24pt;
+  padding-bottom: 8px;
+}
+
+h2 {
+  border-left: 5px solid #00a6a6;
+  font-size: 16pt;
+  margin-top: 24px;
+  padding-left: 9px;
+}
+
+h3 {
+  font-size: 12pt;
+}
+
+code, pre {
+  font-family: "DejaVu Sans Mono", monospace;
+}
+
+code {
+  color: #7d2848;
+}
+
+pre {
+  background: #10232d;
+  border-left: 5px solid #00a6a6;
+  border-radius: 4px;
+  color: #edf8f7;
+  font-size: 8.5pt;
+  line-height: 1.35;
+  padding: 10px 12px;
+  white-space: pre-wrap;
+}
+
+pre code {
+  color: inherit;
+}
+
+div.sourceCode {
+  background: #10232d !important;
+  border-radius: 4px;
+}
+
+pre.sourceCode {
+  background: transparent !important;
+}
+
+pre.sourceCode code,
+pre.sourceCode code span {
+  color: #edf8f7 !important;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin: 14px 0;
+  width: 100%;
+}
+
+th {
+  background: #17485a;
+  color: white;
+  text-align: left;
+}
+
+th, td {
+  border: 1px solid #aebbc2;
+  padding: 6px 7px;
+  vertical-align: top;
+}
+
+tr:nth-child(even) td {
+  background: #edf5f5;
+}
+
+blockquote {
+  background: #fff4d6;
+  border-left: 5px solid #d69d00;
+  margin: 14px 0;
+  padding: 8px 12px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #aebbc2;
+  margin: 22px 0;
+}
+
+li {
+  margin: 3px 0;
+}

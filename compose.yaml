@@ -1,0 +1,12 @@
+services:
+  lab:
+    image: ghcr.io/whitecranee/offline-wpa-security-awareness-lab:latest
+    build:
+      context: .
+    environment:
+      LAB_REQUIRE_GUI: "0"
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    stdin_open: true
+    tty: true

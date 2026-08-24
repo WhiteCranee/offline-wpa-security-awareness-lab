@@ -1,0 +1,6 @@
+.git
+.github
+build
+wsl
+fixtures/*.download
+.DS_Store
