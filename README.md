@@ -97,21 +97,22 @@ Windows users who want Win-KeX and GUI Wireshark can install the same tools in
 an existing Kali WSL distribution. From PowerShell in the repository folder:
 
 ```powershell
-$distro = 'kali-linux'
+wsl.exe --list --verbose
+$distro = Read-Host 'Enter the Kali distribution name exactly as listed'
 $repo = (Resolve-Path .).Path
 wsl.exe -d $distro -u root --cd $repo -- ./scripts/bootstrap-kali.sh
 wsl.exe -d $distro --cd $repo -- make verify
 ```
 
-If your distribution has another name, replace `kali-linux`. List installed
-names with `wsl.exe --list --quiet`.
+For example, this might be `kali-linux` for a Microsoft Store installation or
+`Kali-WPA-Lab` for a custom imported distribution.
 
 ## Graphical Desktop
 
 Start Win-KeX from the repository folder:
 
 ```powershell
-.\Start-Kali-Lab.ps1 -Distro kali-linux
+.\Start-Kali-Lab.ps1 -Distro $distro
 ```
 
 Win-KeX asks for a local display password on first launch. The repository does
