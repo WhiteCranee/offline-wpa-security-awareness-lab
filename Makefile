@@ -14,7 +14,7 @@ lab: fixtures
 docs:
 	./scripts/build-docs.sh
 
-verify: fixtures
+verify:
 	./scripts/verify-install.sh
 
 clean:

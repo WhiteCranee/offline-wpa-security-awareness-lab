@@ -69,6 +69,9 @@ To study the important frames before running password-candidate tests:
 make frames
 ```
 
+`make verify` prints a short pass/fail summary. Use `make lab` for the complete
+exercise output and `make frames` for the detailed WPA2/WPA3 frame timelines.
+
 The image contains the complete lab under `/lab` and runs as an unprivileged
 user. To edit worksheets or keep regenerated PDFs, clone the repository and
 use Compose:
